@@ -43,6 +43,22 @@ if len(name) > 0:
         tab2.write("고객명: " + name)
         select_book = tab2.selectbox("구매 서적:",books)
 
+    else: # 새로 회원 등록
+
+        if tab1.button(f"'{name}' 님을 신규 고객으로 등록"):
+            # 1. 새로운 custid 계산
+            max_id_result = query("SELECT MAX(custid) FROM Customer")[0][0]
+            new_custid = (max_id_result if max_id_result is not None else 0) + 1
+
+            # 2. 고객 테이블에 INSERT (주소, 전화는 '미상'으로 처리)
+            sql_insert_cust = "INSERT INTO Customer (custid, name, address, phone) VALUES (?, ?, '미상', '미상');"
+            conn.execute(sql_insert_cust, (new_custid, name))
+
+            tab1.success(f"새 고객 '{name}' 님이 등록되었습니다.")
+            st.rerun()  # 강제 재실행하여 다음 단계를 준비
+
+
+
         if select_book is not None and select_book != "None":
             bookid = select_book.split(",")[0]
             dt = time.strftime('%Y-%m-%d', time.localtime())
