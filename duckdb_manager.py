@@ -67,15 +67,16 @@ if len(name) > 0:
             orderid = (max_id_result if max_id_result is not None else 0) + 1
             price = tab2.text_input("금액")
 
-            sql_insert = f"""
-                    INSERT INTO Orders (orderid, custid, bookid, saleprice, orderdate) 
-                    VALUES (?,?,?,?,?);
-                    """
-            values = (orderid, custid, bookid, int(price), dt)
+            if len(price) > 0:
+                sql_insert = f"""
+                        INSERT INTO Orders (orderid, custid, bookid, saleprice, orderdate) 
+                        VALUES (?,?,?,?,?);
+                        """
+                values = (orderid, custid, bookid, int(price), dt)
 
-            if tab2.button('거래 입력'):
-                cursor.execute(sql_insert, values)
-                tab2.write('거래가 입력되었습니다.')
-                st.rerun()
+                if tab2.button('거래 입력'):
+                    cursor.execute(sql_insert, values)
+                    tab2.write('거래가 입력되었습니다.')
+                    st.rerun()
 
 conn.close()
