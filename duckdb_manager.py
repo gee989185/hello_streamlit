@@ -29,10 +29,11 @@ select_book= ""
 
 if len(name) > 0:
     sql_lookup = f"""
-            SELECT custid, name, bookname, orderdate, saleprice
-            FROM Orders INNER JOIN Book USING (bookid)
-            INNER JOIN Customer USING (custid)
-            WHERE name = ?
+            SELECT c.custid, c.name, b.bookname, o.orderdate, o.saleprice
+            FROM Customer c
+            LEFT JOIN Orders o ON c.custid = o.custid
+            LEFT JOIN Book b ON o.bookid = b.bookid
+            WHERE c.name = ?
             """
     result = conn.execute(sql_lookup, (name,)).df()
     tab1.write(result)
